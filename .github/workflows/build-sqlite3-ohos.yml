@@ -41,7 +41,7 @@ jobs:
           curl -fsSL -o sqlite.zip https://www.sqlite.org/2024/sqlite-amalgamation-3450300.zip
           unzip -q sqlite.zip
           cd sqlite-amalgamation-3450300
-          "$CLANG" --target=aarch64-linux-ohos -fPIC -O2 -fvisibility=hidden \
+          "$CLANG" --target=aarch64-linux-ohos --sysroot="$SYSROOT" -fPIC -O2 -fvisibility=hidden \
             -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_JSON1 -DSQLITE_ENABLE_RTREE \
             -c sqlite3.c -o sqlite3.o
           # OHOS sysroot ships only stub link libs; link freestanding shared object
