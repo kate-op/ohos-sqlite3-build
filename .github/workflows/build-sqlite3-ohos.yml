@@ -46,7 +46,7 @@ jobs:
             -c sqlite3.c -o sqlite3.o
           # OHOS sysroot ships only stub link libs; link freestanding shared object
           # so libc symbols resolve from the device libc at runtime.
-          ld.lld --target=aarch64-linux-ohos -shared -o ../libsqlite3.so sqlite3.o
+          "$CLANG" --target=aarch64-linux-ohos -nostdlib -fuse-ld=lld -shared -o ../libsqlite3.so sqlite3.o
           cd ..
           file libsqlite3.so
           ls -lh libsqlite3.so
