@@ -22,23 +22,27 @@ jobs:
           echo "HOS_SDK_HOME=$HOS_SDK_HOME"
           echo "OHOS_NDK_HOME=$OHOS_NDK_HOME"
           find "$HOS_SDK_HOME" -maxdepth 6 -name clang -type f 2>/dev/null | head
-          find "$HOS_SDK_HOME" -maxdepth 6 -name libsqlite3.so 2>/dev/null | head
+          find "$HOS_SDK_HOME" -name "libsqlite3*" 2>/dev/null | head -20
           find "$OHOS_NDK_HOME" -maxdepth 5 -name sysroot -type d 2>/dev/null | head
+
+      - name: Install host clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm
+          clang --version
+          ls -la "$OHOS_NDK_HOME/native/sysroot/usr/lib/aarch64-linux-ohos" | head
 
       - name: Build sqlite3 amalgamation
         run: |
           set -e
-          CLANG="$(find "$HOS_SDK_HOME" -path '*/llvm/bin/clang' -type f | head -1)"
-          if [ -z "$CLANG" ]; then CLANG="$(find "$HOS_SDK_HOME" -name clang -type f | head -1)"; fi
-          echo "CLANG=$CLANG"
-          SYSROOT="$(find "$HOS_SDK_HOME" -maxdepth 6 -name sysroot -type d | head -1)"
-          echo "SYSROOT=$SYSROOT"
-          chmod +x "$CLANG"
+          CLANG="$(command -v clang)"
+          SYSROOT="$OHOS_NDK_HOME/native/sysroot"
+          echo "CLANG=$CLANG SYSROOT=$SYSROOT"
           curl -fsSL -o sqlite.zip https://www.sqlite.org/2024/sqlite-amalgamation-3450300.zip
           unzip -q sqlite.zip
           cd sqlite-amalgamation-3450300
           "$CLANG" --target=aarch64-linux-ohos --sysroot="$SYSROOT" \
-            -fPIC -shared -O2 -fvisibility=hidden \
+            -fuse-ld=lld -fPIC -shared -O2 -fvisibility=hidden \
             -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_JSON1 -DSQLITE_ENABLE_RTREE \
             -o ../libsqlite3.so sqlite3.c -lm -ldl -lpthread
           cd ..
