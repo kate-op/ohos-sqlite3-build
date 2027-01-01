@@ -41,10 +41,12 @@ jobs:
           curl -fsSL -o sqlite.zip https://www.sqlite.org/2024/sqlite-amalgamation-3450300.zip
           unzip -q sqlite.zip
           cd sqlite-amalgamation-3450300
-          "$CLANG" --target=aarch64-linux-ohos --sysroot="$SYSROOT" \
-            -fuse-ld=lld -fPIC -shared -O2 -fvisibility=hidden \
+          "$CLANG" --target=aarch64-linux-ohos -fPIC -O2 -fvisibility=hidden \
             -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_JSON1 -DSQLITE_ENABLE_RTREE \
-            -o ../libsqlite3.so sqlite3.c -lm -ldl -lpthread
+            -c sqlite3.c -o sqlite3.o
+          # OHOS sysroot ships only stub link libs; link freestanding shared object
+          # so libc symbols resolve from the device libc at runtime.
+          ld.lld --target=aarch64-linux-ohos -shared -o ../libsqlite3.so sqlite3.o
           cd ..
           file libsqlite3.so
           ls -lh libsqlite3.so
