@@ -28,7 +28,7 @@ jobs:
       - name: Install host clang
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld llvm
+          sudo apt-get install -y clang lld llvm libclang-rt-21-dev
           clang --version
           ls -la "$OHOS_NDK_HOME/native/sysroot/usr/lib/aarch64-linux-ohos" | head
 
@@ -46,7 +46,9 @@ jobs:
             -c sqlite3.c -o sqlite3.o
           # OHOS sysroot ships only stub link libs; link freestanding shared object
           # so libc symbols resolve from the device libc at runtime.
-          "$CLANG" --target=aarch64-linux-ohos -nostdlib -fuse-ld=lld -shared -o ../libsqlite3.so sqlite3.o
+          BUILTINS="$(find /usr/lib/llvm-*/lib/clang/*/lib -name 'libclang_rt.builtins-aarch64-linux-gnu.a' | head -1)"
+          echo "BUILTINS=$BUILTINS"
+          "$CLANG" --target=aarch64-linux-ohos -nostdlib -fuse-ld=lld -shared -o ../libsqlite3.so sqlite3.o "$BUILTINS"
           cd ..
           file libsqlite3.so
           ls -lh libsqlite3.so
